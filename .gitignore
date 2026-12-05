@@ -75,14 +75,6 @@ frontend/.env.local
 frontend/.env.*.local
 
 # -------------------------------------------------------------
-# Docker
-# -------------------------------------------------------------
-# Don't ignore docker-compose.yml or Dockerfiles — they're part of the project.
-# Ignore any local override files:
-docker-compose.override.yml
-docker-compose.local.yml
-
-# -------------------------------------------------------------
 # IDEs & editors
 # -------------------------------------------------------------
 .vscode/
