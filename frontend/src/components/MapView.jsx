@@ -79,16 +79,29 @@ export function IncidentMapView({ incidents = [], height = '320px', center }) {
   )
 }
 
-export function requestBrowserLocation() {
+export function requestBrowserLocation(options = {}) {
+  const {
+    timeout = 15000,
+    enableHighAccuracy = true,
+    maximumAge = 0,
+  } = options
+
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
-      reject(new Error('Geolocation not supported by this browser'))
+      reject({ code: 'NOT_SUPPORTED', message: 'Geolocation is not supported by your browser.' })
       return
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve([pos.coords.latitude, pos.coords.longitude]),
-      (err) => reject(err),
-      { timeout: 8000 }
+      (err) => {
+        const errorMap = {
+          1: { code: 'PERMISSION_DENIED', message: 'Location permission was denied. Please enable location access in your browser settings and try again.' },
+          2: { code: 'POSITION_UNAVAILABLE', message: 'Your device could not determine its location. Please check your GPS settings.' },
+          3: { code: 'TIMEOUT', message: 'Location request timed out. Retrying…' },
+        }
+        reject(errorMap[err.code] || { code: 'UNKNOWN', message: 'An unknown error occurred while fetching your location.' })
+      },
+      { timeout, enableHighAccuracy, maximumAge },
     )
   })
 }
