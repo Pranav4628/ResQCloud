@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { reportIncident, predictPriority } from '../services/incidentService'
 import { LocationPickerMap, requestBrowserLocation } from '../components/MapView'
 import { Button, Spinner } from '../components/Badges'
+import { VoiceInputButton } from '../components/VoiceInputButton'
 import { CATEGORIES } from '../utils/constants'
 import { useOnlineStatus } from '../hooks/useOnlineStatus'
 
@@ -34,6 +35,19 @@ export default function ReportIncident() {
   const retryCountRef = useRef(0)
 
   const update = (field) => (e) => setForm({ ...form, [field]: e.target.value })
+
+  // ── Voice transcript handler ────────────────────────────────────────────────
+  // Appends voice-transcribed text to the description field. If the field
+  // already has text, a space is inserted before the new text so words
+  // don't run together.
+  const handleVoiceTranscript = useCallback((text) => {
+    setForm((prev) => ({
+      ...prev,
+      description: prev.description
+        ? prev.description + ' ' + text
+        : text,
+    }))
+  }, [])
 
   // ── Geolocation logic ───────────────────────────────────────────────────────
   const fetchLocation = useCallback(async (currentRetry = 0) => {
@@ -195,14 +209,20 @@ export default function ReportIncident() {
 
         {/* ── Description ── */}
         <div>
-          <label className="block text-sm font-medium text-ops-900">Describe what's happening</label>
+          <div className="flex items-center justify-between">
+            <label className="block text-sm font-medium text-ops-900">Describe what's happening</label>
+            <VoiceInputButton
+              onTranscript={handleVoiceTranscript}
+              isDisabled={submitting}
+            />
+          </div>
           <textarea
             required
             minLength={5}
             rows={4}
             value={form.description}
             onChange={update('description')}
-            placeholder="e.g. Water is rising fast near the market, several shops flooded, elderly residents need help evacuating"
+            placeholder="Type here, or use Voice Input above to speak your description…"
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-ops-700 focus:outline-none focus:ring-1 focus:ring-ops-700"
           />
           {aiLoading && <p className="mt-1 text-xs text-slate-400">Analysing description…</p>}
