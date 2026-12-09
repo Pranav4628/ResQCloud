@@ -10,6 +10,7 @@ from app.models.sync_record import SyncRecord, SyncStatus
 from app.models.user import User, UserRole
 from app.schemas.sync import SyncBatchRequest, SyncBatchResponse, SyncItemResult, SyncRecordOut
 from app.utils.deps import get_current_user, require_roles
+from app.utils.timezone import get_ist_now
 from app.services.incident_service import create_incident_with_ai
 
 router = APIRouter(prefix="/api/sync", tags=["Synchronization"])
@@ -84,7 +85,7 @@ def sync_incidents(
             failure_record = SyncRecord(
                 incident_id="unknown",
                 sync_status=SyncStatus.FAILED,
-                last_attempt=datetime.utcnow(),
+                last_attempt=get_ist_now(),
                 source=payload.source,
                 error_message=str(exc),
             )

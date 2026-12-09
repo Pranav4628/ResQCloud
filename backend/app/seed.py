@@ -13,6 +13,7 @@ from app.models.incident import Incident, IncidentStatus
 from app.models.assignment import Assignment, AssignmentStatus
 from app.models.sync_record import SyncRecord, SyncStatus
 from app.utils.security import hash_password
+from app.utils.timezone import get_ist_now
 from app.ai.priority_classifier import priority_classifier
 from app.ai.duplicate_detector import detect_duplicate, CandidateIncident
 
@@ -128,8 +129,8 @@ def seed():
                 latitude=item["lat"],
                 longitude=item["lon"],
                 location_name=item["loc"],
-                created_at=datetime.utcnow() - timedelta(hours=(len(SAMPLE_INCIDENTS) - idx) * 3),
-                updated_at=datetime.utcnow(),
+                created_at=get_ist_now() - timedelta(hours=(len(SAMPLE_INCIDENTS) - idx) * 3),
+                updated_at=get_ist_now(),
                 is_duplicate=dup_result.is_duplicate,
                 duplicate_of=dup_result.duplicate_of,
                 duplicate_confidence=dup_result.confidence,

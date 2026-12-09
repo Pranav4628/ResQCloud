@@ -6,6 +6,7 @@ from sqlalchemy import Column, String, DateTime, Enum
 from sqlalchemy.orm import relationship
 
 from app.database.session import Base
+from app.utils.timezone import get_ist_now
 
 
 class UserRole(str, enum.Enum):
@@ -27,7 +28,7 @@ class User(Base):
     password_hash = Column(String, nullable=False)
     role = Column(Enum(UserRole), nullable=False, default=UserRole.CITIZEN)
     phone = Column(String, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=get_ist_now)
 
     incidents = relationship(
         "Incident", back_populates="reporter", foreign_keys="Incident.user_id"

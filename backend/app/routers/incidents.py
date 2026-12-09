@@ -10,6 +10,7 @@ from app.models.user import User, UserRole
 from app.models.assignment import Assignment
 from app.schemas.incident import IncidentCreate, IncidentOut, IncidentUpdateStatus
 from app.utils.deps import get_current_user, require_roles
+from app.utils.timezone import get_ist_now
 from app.services.incident_service import create_incident_with_ai
 
 router = APIRouter(prefix="/api/incidents", tags=["Incidents"])
@@ -112,7 +113,7 @@ def update_status(
             raise HTTPException(status_code=403, detail="You are not assigned to this incident")
 
     incident.status = payload.status
-    incident.updated_at = datetime.utcnow()
+    incident.updated_at = get_ist_now()
     db.commit()
     db.refresh(incident)
     return incident

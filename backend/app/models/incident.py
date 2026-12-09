@@ -6,6 +6,7 @@ from sqlalchemy.orm import relationship
 
 from app.database.session import Base
 from app.models.user import gen_uuid
+from app.utils.timezone import get_ist_now
 
 
 class EmergencyCategory(str, enum.Enum):
@@ -48,8 +49,8 @@ class Incident(Base):
     latitude = Column(Float, nullable=False)
     longitude = Column(Float, nullable=False)
     location_name = Column(String, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=get_ist_now)
+    updated_at = Column(DateTime, default=get_ist_now, onupdate=get_ist_now)
 
     # Offline-first bookkeeping
     client_uuid = Column(String, nullable=True, unique=True, index=True)  # generated offline on device

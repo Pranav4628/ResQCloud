@@ -13,8 +13,16 @@ endpoint.
 """
 import sqlite3
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
+import pytz
+
+# India Standard Time is UTC+5:30
+IST = pytz.timezone('Asia/Kolkata')
+
+def get_ist_now():
+    """Return current time in IST."""
+    return datetime.now(IST)
 
 DB_PATH = Path(__file__).parent / "edge_local.db"
 
@@ -64,7 +72,7 @@ def insert_incident(data: dict) -> str:
         client_uuid, data["category"], data["description"], data["latitude"],
         data["longitude"], data.get("location_name"), data.get("severity"),
         data.get("reporter_name"), data.get("reporter_phone"), data.get("reporter_email"),
-        data.get("created_at") or datetime.utcnow().isoformat(),
+        data.get("created_at") or get_ist_now().isoformat(),
     ))
     conn.commit()
     conn.close()
@@ -96,7 +104,7 @@ def mark_synced(client_uuid: str, cloud_incident_id: str):
         UPDATE local_incidents
         SET sync_status = 'SYNCED', synced_at = ?, last_attempt = ?, cloud_incident_id = ?
         WHERE client_uuid = ?
-    """, (datetime.utcnow().isoformat(), datetime.utcnow().isoformat(), cloud_incident_id, client_uuid))
+    """, (get_ist_now().isoformat(), get_ist_now().isoformat(), cloud_incident_id, client_uuid))
     conn.commit()
     conn.close()
 
@@ -106,7 +114,7 @@ def mark_failed(client_uuid: str):
     cur = conn.cursor()
     cur.execute("""
         UPDATE local_incidents SET sync_status = 'FAILED', last_attempt = ? WHERE client_uuid = ?
-    """, (datetime.utcnow().isoformat(), client_uuid))
+    """, (get_ist_now().isoformat(), client_uuid))
     conn.commit()
     conn.close()
 

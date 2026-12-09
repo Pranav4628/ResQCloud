@@ -7,10 +7,11 @@ from app.ai.priority_classifier import priority_classifier
 from app.ai.duplicate_detector import detect_duplicate, CandidateIncident
 from app.models.incident import Incident, IncidentStatus
 from app.models.sync_record import SyncRecord, SyncStatus
+from app.utils.timezone import get_ist_now
 
 
 def get_recent_candidates(db: Session, category: str, hours: int = 48):
-    cutoff = datetime.utcnow() - timedelta(hours=hours)
+    cutoff = get_ist_now() - timedelta(hours=hours)
     incidents = (
         db.query(Incident)
         .filter(Incident.category == category)
@@ -64,8 +65,8 @@ def create_incident_with_ai(
         latitude=latitude,
         longitude=longitude,
         location_name=location_name,
-        created_at=created_at or datetime.utcnow(),
-        updated_at=datetime.utcnow(),
+        created_at=created_at or get_ist_now(),
+        updated_at=get_ist_now(),
         client_uuid=client_uuid,
         is_duplicate=dup_result.is_duplicate,
         duplicate_of=dup_result.duplicate_of,
@@ -81,8 +82,8 @@ def create_incident_with_ai(
     sync_record = SyncRecord(
         incident_id=incident.incident_id,
         sync_status=SyncStatus.SYNCED,
-        last_attempt=datetime.utcnow(),
-        synced_at=datetime.utcnow(),
+        last_attempt=get_ist_now(),
+        synced_at=get_ist_now(),
         source=source,
     )
     db.add(sync_record)

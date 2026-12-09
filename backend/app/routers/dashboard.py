@@ -10,6 +10,7 @@ from app.models.incident import Incident, IncidentStatus
 from app.models.user import User, UserRole
 from app.models.report import Report
 from app.utils.deps import require_roles
+from app.utils.timezone import get_ist_now
 
 router = APIRouter(prefix="/api/dashboard", tags=["Dashboard & Reports"])
 
@@ -55,7 +56,7 @@ def generate_report(
     priority_counts = Counter([i.priority.value for i in incidents if i.priority])
 
     content = {
-        "generated_at": datetime.utcnow().isoformat(),
+        "generated_at": get_ist_now().isoformat(),
         "total_incidents": len(incidents),
         "status_breakdown": dict(status_counts),
         "category_breakdown": dict(category_counts),

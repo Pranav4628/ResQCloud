@@ -10,6 +10,7 @@ from app.models.incident import Incident, IncidentStatus
 from app.models.user import User, UserRole
 from app.schemas.assignment import AssignmentCreate, AssignmentOut, AssignmentUpdateStatus
 from app.utils.deps import get_current_user, require_roles
+from app.utils.timezone import get_ist_now
 
 router = APIRouter(prefix="/api/assignments", tags=["Assignments"])
 
@@ -34,7 +35,7 @@ def create_assignment(
     db.add(assignment)
 
     incident.status = IncidentStatus.ASSIGNED
-    incident.updated_at = datetime.utcnow()
+    incident.updated_at = get_ist_now()
 
     db.commit()
     db.refresh(assignment)
