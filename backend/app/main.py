@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database.session import Base, engine, ACTIVE_DATABASE_URL
-from app.routers import auth, incidents, assignments, users, sync, dashboard, ai
+from app.routers import auth, incidents, assignments, users, sync, dashboard, ai, locations, admin
 
 # Create all tables on startup (idempotent). For a production rollout you
 # would use Alembic migrations instead, but for a college project this
@@ -37,6 +37,8 @@ app.include_router(users.router)
 app.include_router(sync.router)
 app.include_router(dashboard.router)
 app.include_router(ai.router)
+app.include_router(locations.router)
+app.include_router(admin.router)
 
 
 @app.get("/")

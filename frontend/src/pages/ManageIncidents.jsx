@@ -4,6 +4,7 @@ import { fetchResponders, assignResponder } from '../services/adminService'
 import { PriorityBadge, StatusBadge, CategoryTag, Spinner, EmptyState } from '../components/Badges'
 import { CATEGORIES, STATUSES, formatDateTime } from '../utils/constants'
 import { Link } from 'react-router-dom'
+import ResponderSuggestionPanel from '../components/ResponderSuggestionPanel'
 
 export default function ManageIncidents() {
   const [incidents, setIncidents] = useState([])
@@ -13,6 +14,9 @@ export default function ManageIncidents() {
   const [categoryFilter, setCategoryFilter] = useState('')
   const [assigningId, setAssigningId] = useState(null)
   const [message, setMessage] = useState('')
+
+  // AI suggestions panel state
+  const [suggestionIncident, setSuggestionIncident] = useState(null)
 
   const load = async () => {
     setLoading(true)
@@ -49,7 +53,10 @@ export default function ManageIncidents() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <h1 className="font-display text-2xl font-semibold text-ops-950">Manage Incidents</h1>
-      <p className="mt-1 text-sm text-slate-500">Sorted by AI-predicted priority. Assign responders to coordinate response.</p>
+      <p className="mt-1 text-sm text-slate-500">
+        Sorted by AI-predicted priority. Use "AI Suggestions" to assign the most suitable
+        responder based on location matching.
+      </p>
 
       <div className="mt-4 flex flex-wrap gap-3">
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
@@ -86,31 +93,57 @@ export default function ManageIncidents() {
               </thead>
               <tbody>
                 {sorted.map((incident) => (
-                  <tr key={incident.incident_id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/50">
+                  <tr
+                    key={incident.incident_id}
+                    className="border-b border-slate-50 last:border-0 hover:bg-slate-50/50"
+                  >
                     <td className="px-4 py-3"><PriorityBadge priority={incident.priority} /></td>
                     <td className="px-4 py-3"><CategoryTag category={incident.category} /></td>
                     <td className="px-4 py-3 max-w-xs">
-                      <Link to={`/admin/incident/${incident.incident_id}`} className="line-clamp-2 text-ops-900 hover:underline">
+                      <Link
+                        to={`/admin/incident/${incident.incident_id}`}
+                        className="line-clamp-2 text-ops-900 hover:underline"
+                      >
                         {incident.description}
                       </Link>
+                      {incident.location_name && (
+                        <span className="mt-0.5 block text-xs text-slate-400">
+                          📍 {incident.location_name}
+                        </span>
+                      )}
                       {incident.is_duplicate && (
-                        <span className="mt-1 block text-xs font-medium text-purple-600">Possible duplicate</span>
+                        <span className="mt-1 block text-xs font-medium text-purple-600">
+                          Possible duplicate
+                        </span>
                       )}
                     </td>
                     <td className="px-4 py-3"><StatusBadge status={incident.status} /></td>
-                    <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-500">{formatDateTime(incident.created_at)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-500">
+                      {formatDateTime(incident.created_at)}
+                    </td>
                     <td className="px-4 py-3">
-                      <select
-                        disabled={assigningId === incident.incident_id}
-                        defaultValue=""
-                        onChange={(e) => handleAssign(incident.incident_id, e.target.value)}
-                        className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
-                      >
-                        <option value="">Assign…</option>
-                        {responders.map((r) => (
-                          <option key={r.user_id} value={r.user_id}>{r.name}</option>
-                        ))}
-                      </select>
+                      <div className="flex flex-col gap-1.5">
+                        {/* AI Suggestions button */}
+                        <button
+                          onClick={() => setSuggestionIncident(incident)}
+                          className="flex items-center gap-1 rounded-lg border border-ops-600 bg-ops-50 px-2.5 py-1.5 text-xs font-semibold text-ops-800 hover:bg-ops-100 transition whitespace-nowrap"
+                        >
+                          🤖 AI Suggestions
+                        </button>
+
+                        {/* Manual dropdown fallback */}
+                        <select
+                          disabled={assigningId === incident.incident_id}
+                          defaultValue=""
+                          onChange={(e) => handleAssign(incident.incident_id, e.target.value)}
+                          className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-slate-600"
+                        >
+                          <option value="">Manual assign…</option>
+                          {responders.map((r) => (
+                            <option key={r.user_id} value={r.user_id}>{r.name}</option>
+                          ))}
+                        </select>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -119,6 +152,15 @@ export default function ManageIncidents() {
           </div>
         )}
       </div>
+
+      {/* AI Suggestions modal panel */}
+      {suggestionIncident && (
+        <ResponderSuggestionPanel
+          incident={suggestionIncident}
+          onAssign={handleAssign}
+          onClose={() => setSuggestionIncident(null)}
+        />
+      )}
     </div>
   )
 }

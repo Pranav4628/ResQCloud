@@ -56,3 +56,21 @@ export async function fetchSyncSummary() {
   const response = await api.get('/api/sync/summary')
   return response.data
 }
+
+/**
+ * Fetch AI-ranked responder suggestions for a given incident.
+ * Returns an array of ResponderSuggestion objects with match_reason,
+ * distance_km, and full responder profile.
+ */
+export async function fetchSuggestedResponders(incidentId) {
+  const response = await api.get(`/api/admin/suggested-responders/${incidentId}`)
+  return response.data
+}
+
+/**
+ * Update the current user's (responder's) real-time GPS location.
+ */
+export async function updateMyLocation(latitude, longitude) {
+  const response = await api.patch('/api/auth/me/location', { latitude, longitude })
+  return response.data
+}

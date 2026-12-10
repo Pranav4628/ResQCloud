@@ -20,11 +20,67 @@ from app.ai.duplicate_detector import detect_duplicate, CandidateIncident
 Base.metadata.create_all(bind=engine)
 
 DEMO_ACCOUNTS = [
-    {"name": "Admin User", "email": "admin@resqcloud.com", "password": "Admin@123", "role": UserRole.ADMIN, "phone": "9000000001"},
-    {"name": "Ravi Responder", "email": "responder1@resqcloud.com", "password": "Responder@123", "role": UserRole.RESPONDER, "phone": "9000000002"},
-    {"name": "Sneha Responder", "email": "responder2@resqcloud.com", "password": "Responder@123", "role": UserRole.RESPONDER, "phone": "9000000003"},
-    {"name": "Amit Citizen", "email": "citizen1@resqcloud.com", "password": "Citizen@123", "role": UserRole.CITIZEN, "phone": "9000000004"},
-    {"name": "Priya Citizen", "email": "citizen2@resqcloud.com", "password": "Citizen@123", "role": UserRole.CITIZEN, "phone": "9000000005"},
+    {
+        "name": "Admin User",
+        "email": "admin@resqcloud.com",
+        "password": "Admin@123",
+        "role": UserRole.ADMIN,
+        "phone": "9000000001",
+    },
+    {
+        "name": "Ravi Responder",
+        "email": "responder1@resqcloud.com",
+        "password": "Responder@123",
+        "role": UserRole.RESPONDER,
+        "phone": "9000000002",
+        # Based in Pune — will match Pune-area incidents via CITY_MATCH
+        "primary_operating_state": "Maharashtra",
+        "primary_operating_city": "Pune",
+        # GPS coordinates: near Shivaji Nagar, Pune
+        "current_latitude": 18.5308,
+        "current_longitude": 73.8475,
+    },
+    {
+        "name": "Sneha Responder",
+        "email": "responder2@resqcloud.com",
+        "password": "Responder@123",
+        "role": UserRole.RESPONDER,
+        "phone": "9000000003",
+        # Based in Mumbai — will match Mumbai incidents, but can also be
+        # suggested for Pune incidents if she happens to be nearby
+        "primary_operating_state": "Maharashtra",
+        "primary_operating_city": "Mumbai",
+        # GPS coordinates: near Dadar, Mumbai
+        "current_latitude": 19.0220,
+        "current_longitude": 72.8396,
+    },
+    {
+        "name": "Arjun Responder",
+        "email": "responder3@resqcloud.com",
+        "password": "Responder@123",
+        "role": UserRole.RESPONDER,
+        "phone": "9000000006",
+        # Based in Pune, Viman Nagar area
+        "primary_operating_state": "Maharashtra",
+        "primary_operating_city": "Pune",
+        # GPS: Viman Nagar, Pune — near Fire incident seeded at that location
+        "current_latitude": 18.5679,
+        "current_longitude": 73.9143,
+    },
+    {
+        "name": "Amit Citizen",
+        "email": "citizen1@resqcloud.com",
+        "password": "Citizen@123",
+        "role": UserRole.CITIZEN,
+        "phone": "9000000004",
+    },
+    {
+        "name": "Priya Citizen",
+        "email": "citizen2@resqcloud.com",
+        "password": "Citizen@123",
+        "role": UserRole.CITIZEN,
+        "phone": "9000000005",
+    },
 ]
 
 # Realistic sample incidents around Pune, Maharashtra
@@ -95,6 +151,11 @@ def seed():
                 password_hash=hash_password(acc["password"]),
                 role=acc["role"],
                 phone=acc["phone"],
+                primary_operating_state=acc.get("primary_operating_state"),
+                primary_operating_city=acc.get("primary_operating_city"),
+                current_latitude=acc.get("current_latitude"),
+                current_longitude=acc.get("current_longitude"),
+                location_updated_at=get_ist_now() if acc.get("current_latitude") else None,
             )
             db.add(user)
             db.flush()
@@ -102,7 +163,11 @@ def seed():
         db.commit()
 
         citizens = [users_by_email["citizen1@resqcloud.com"], users_by_email["citizen2@resqcloud.com"]]
-        responders = [users_by_email["responder1@resqcloud.com"], users_by_email["responder2@resqcloud.com"]]
+        responders = [
+            users_by_email["responder1@resqcloud.com"],
+            users_by_email["responder2@resqcloud.com"],
+            users_by_email["responder3@resqcloud.com"],
+        ]
 
         created_incidents = []
         for idx, item in enumerate(SAMPLE_INCIDENTS):
@@ -162,7 +227,9 @@ def seed():
         print(f"Seeded {len(DEMO_ACCOUNTS)} users and {len(SAMPLE_INCIDENTS)} incidents successfully.")
         print("\nDemo login credentials:")
         for acc in DEMO_ACCOUNTS:
-            print(f"  {acc['role'].value:<10} | {acc['email']:<30} | {acc['password']}")
+            city = acc.get("primary_operating_city", "")
+            suffix = f"  [{city}]" if city else ""
+            print(f"  {acc['role'].value:<10} | {acc['email']:<35} | {acc['password']}{suffix}")
     finally:
         db.close()
 
